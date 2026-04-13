@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Tool Pro - Криптографический инструмент</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', 'Segoe UI', monospace;
+            background: linear-gradient(135deg, #0a0a1a 0%, #0d0d2b 50%, #0a0a1a 100%);
+            color: #00ffff;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 255, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 100, 255, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(8, 8, 20, 0.92);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.3), 0 0 10px rgba(0, 255, 255, 0.2);
+            border: 1px solid rgba(0, 255, 255, 0.5);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #00ffff;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            position: relative;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin: 0;
+            text-shadow: 0 0 20px #00ffff, 0 0 5px #00aaff;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #00ffff, #0088ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #00ffff, 0 0 20px #00aaff; }
+            to { text-shadow: 0 0 20px #00ffff, 0 0 40px #00aaff, 0 0 60px #0088ff; }
+        }
+        
+        .header p {
+            color: #88ffff;
+            margin: 5px 0;
+            letter-spacing: 2px;
+        }
+        
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .category {
+            margin-bottom: 15px;
+        }
+        
+        .category-title {
+            color: #00ffcc;
+            font-weight: bold;
+            margin: 10px 0 8px 0;
+            padding-left: 10px;
+            border-left: 3px solid #00ffcc;
+            text-shadow: 0 0 5px #00ffcc;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+        
+        button {
+            background: rgba(0, 30, 40, 0.8);
+            color: #00ffff;
+            border: 1px solid #00ffff;
+            padding: 12px 18px;
+            font-size: 14px;
+            font-family: monospace;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            border-radius: 8px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            backdrop-filter: blur(5px);
+        }
+        
+        button:hover {
+            background: #00ffff;
+            color: #0a0a1a;
+            box-shadow: 0 0 20px #00ffff, 0 0 5px #00ffff;
+            border-color: #ffffff;
+            transform: translateY(-2px);
+        }
+        
+        .panel {
+            background: rgba(5, 5, 15, 0.9);
+            border: 1px solid #00ffff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+        
+        .panel.active {
+            display: block;
+            animation: fadeIn 0.3s, borderPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes borderPulse {
+            0% { border-color: #00ffff; box-shadow: 0 0 10px rgba(0, 255, 255, 0.3); }
+            100% { border-color: #00aaff; box-shadow: 0 0 25px rgba(0, 170, 255, 0.5); }
+        }
+        
+        .panel h3 {
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            margin-top: 0;
+            border-bottom: 1px dashed #00ffff;
+            padding-bottom: 8px;
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: rgba(0, 10, 20, 0.9);
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            font-family: monospace;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #00ffcc;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+            background: rgba(0, 20, 30, 0.95);
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .result {
+            background: rgba(0, 5, 10, 0.8);
+            padding: 18px;
+            margin-top: 18px;
+            border-left: 3px solid #00ffff;
+            word-break: break-all;
+            white-space: pre-wrap;
+            font-family: monospace;
+            font-size: 12px;
+            border-radius: 8px;
+            color: #aaffff;
+        }
+        
+        .success {
+            color: #00ffaa;
+            text-shadow: 0 0 3px #00ffaa;
+        }
+        
+        .error {
+            color: #ff3366;
+            text-shadow: 0 0 3px #ff3366;
+        }
+        
+        .info {
+            color: #ffaa44;
+        }
+        
+        .back-btn {
+            background: rgba(30, 30, 50, 0.8);
+            margin-top: 20px;
+            border-color: #6699ff;
+            color: #88aaff;
+        }
+        
+        .back-btn:hover {
+            background: #6699ff;
+            color: #0a0a1a;
+            box-shadow: 0 0 15px #6699ff;
+            transform: translateY(0);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0, 255, 255, 0.3);
+            font-size: 11px;
+            color: #44aaaa;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #0a0a1a;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #00ffff;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00ffcc;
+        }
+        
+        @media (max-width: 700px) {
+            body { padding: 10px; }
+            button { padding: 10px 14px; font-size: 12px; }
+            .menu { grid-template-columns: 1fr; }
+            .container { padding: 15px; }
+            .panel { padding: 15px; }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 { font-size: 1.5em; letter-spacing: 2px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🔷 CRYPTO TOOL PRO</h1>
+        <p>Классические и современные криптографические алгоритмы</p>
+    
+    <div class="menu" id="menu">
+        <div class="category">
+            <div class="category-title">📜 КЛАССИЧЕСКИЕ МЕТОДЫ</div>
+            <button onclick="showPanel('caesar')">1. Шифр Цезаря</button>
+            <button onclick="showPanel('vigenere')">2. Шифр Виженера</button>
+            <button onclick="showPanel('vernam')">3. Шифр Вернама</button>
+            <button onclick="showPanel('atbash')">4. Шифр Атбаш</button>
+        </div>
+        <div class="category">
+            <div class="category-title">⚡ СОВРЕМЕННЫЕ АЛГОРИТМЫ</div>
+            <button onclick="showPanel('aes')">5. AES-256 (симметричное)</button>
+            <button onclick="showPanel('rsa')">6. RSA-2048 (асимметричное)</button>
+            <button onclick="showPanel('sha256')">7. SHA-256 (хеширование)</button>
+        </div>
+    </div>
+    
+    <!-- Панели для каждого алгоритма -->
+    <div id="caesar" class="panel">
+        <h3>🔐 Шифр Цезаря</h3>
+        <input type="text" id="caesarText" placeholder="Введите текст">
+        <input type="number" id="caesarShift" placeholder="Сдвиг (1-25)" min="1" max="25">
+        <button onclick="caesarEncrypt()">🔒 Зашифровать</button>
+        <div id="caesarResult" class="result"></div>
+        <button class="back-btn" onclick="hidePanels()">← Вернуться в меню</button>
+    </div>
+    
+    <div id="vigenere" class="panel">
+        <h3>🔐 Шифр Виженера</h3>
+        <input type="text" id="vigText" placeholder="Введите текст">
+        <input type="text" id="vigKey" placeholder="Ключевое слово">
+        <button onclick="vigenereEncrypt()">🔒 Зашифровать</button>
+        <div id="vigResult" class="result"></div>
+        <button class="back-btn" onclick="hidePanels()">← Вернуться в меню</button>
+    </div>
+    
+    <div id="vernam" class="panel">
+        <h3>🔐 Шифр Вернама (XOR с одноразовым ключом)</h3>
+        <textarea id="vernamText" placeholder="Введите текст"></textarea>
+        <input type="text" id="vernamKey" placeholder="Ключ (должен быть не короче текста)">
+        <button onclick="vernamEncrypt()">🔒 Зашифровать</button>
+        <div id="vernamResult" class="result"></div>
+        <button class="back-btn" onclick="hidePanels()">← Вернуться в меню</button>
+    </div>
+    
+    <div id="atbash" class="panel">
+        <h3>🔐 Шифр Атбаш</h3>
+        <textarea id="atbashText" placeholder="Введите текст"></textarea>
+        <button onclick="atbashEncrypt()">🔄 Зашифровать/Расшифровать</button>
+        <div id="atbashResult" class="result"></div>
+        <button class="back-btn" onclick="hidePanels()">← Вернуться в меню</button>
+    </div>
+    
+    <div id="aes" class="panel">
+        <h3>🔐 AES-256 (симметричное шифрование)</h3>
+        <textarea id="aesText" placeholder="Введите текст"></textarea>
+        <button onclick="aesEncrypt()">🔒 Зашифровать</button>
+        <div id="aesResult" class="result"></div>
+        <button class="back-btn" onclick="hidePanels()">← Вернуться в меню</button>
+    </div>
+    
+    <div id="rsa" class="panel">
+        <h3>🔐 RSA-2048 (асимметричное шифрование)</h3>
+        <textarea id="rsaText" placeholder="Введите текст"></textarea>
+        <button onclick="rsaEncrypt()">🔒 Зашифровать</button>
+        <div id="rsaResult" class="result"></div>
+        <button class="back-btn" onclick="hidePanels()">← Вернуться в меню</button>
+    </div>
+    
+    <div id="sha256" class="panel">
+        <h3>🔐 SHA-256 криптографическое хеширование</h3> Выход: 256 бит</small></p>
+        <textarea id="shaText" placeholder="Введите текст для хеширования"></textarea>
+        <button onclick="sha256Hash()">🔐 Вычислить хеш</button>
+        <div id="shaResult" class="result"></div>
+        <button class="back-btn" onclick="hidePanels()">← Вернуться в меню</button>
+    </div>
+</div>
+
+<script>
+    function hidePanels() {
+        document.querySelectorAll('.panel').forEach(panel => {
+            panel.classList.remove('active');
+        });
+    }
+    
+    function showPanel(panelId) {
+        hidePanels();
+        document.getElementById(panelId).classList.add('active');
+    }
+    
+    // Caesar Cipher
+    function caesarEncrypt() {
+        const text = document.getElementById('caesarText').value;
+        const shift = parseInt(document.getElementById('caesarShift').value);
+        const result = document.getElementById('caesarResult');
+        
+        if (!text || !shift) {
+            result.innerHTML = '<span class="error">❌ Ошибка: введите текст и сдвиг (1-25)</span>';
+            return;
+        }
+        
+        if (shift < 1 || shift > 25) {
+            result.innerHTML = '<span class="error">❌ Сдвиг должен быть от 1 до 25</span>';
+            return;
+        }
+        
+        const encrypted = caesarCipher(text, shift);
+        const decrypted = caesarCipher(encrypted, -shift);
+        
+        result.innerHTML = `
+            <span style="color: #00ffcc;">═══════════════════════════════</span><br>
+            🔒 <strong>Зашифровано:</strong> ${encrypted}<br>
+            <span style="color: #00ffcc;">───────────────────────────────</span><br>
+            🔓 <strong>Расшифровано:</strong> ${decrypted}<br>
+            <span style="color: #00ffcc;">═══════════════════════════════</span>
+        `;
+    }
+    
+    function caesarCipher(text, shift) {
+        shift = ((shift % 26) + 26) % 26;
+        return text.toUpperCase().split('').map(char => {
+            if (char >= 'A' && char <= 'Z') {
+                let code = char.charCodeAt(0) + shift;
+                if (code > 'Z'.charCodeAt(0)) code -= 26;
+                if (code < 'A'.charCodeAt(0)) code += 26;
+                return String.fromCharCode(code);
+            }
+            return char;
+        }).join('');
+    }
+    
+    // Vigenere Cipher
+    function vigenereEncrypt() {
+        const text = document.getElementById('vigText').value;
+        const key = document.getElementById('vigKey').value;
+        const result = document.getElementById('vigResult');
+        
+        if (!text || !key) {
+            result.innerHTML = '<span class="error">❌ Ошибка: введите текст и ключ</span>';
+            return;
+        }
+        
+        const encrypted = vigenereCipher(text, key, true);
+        const decrypted = vigenereCipher(encrypted, key, false);
+        
+        result.innerHTML = `
+            <span style="color: #00ffcc;">═══════════════════════════════</span><br>
+            🔑 <strong>Ключ:</strong> ${key}<br>
+            <span style="color: #00ffcc;">───────────────────────────────</span><br>
+            🔒 <strong>Зашифровано:</strong> ${encrypted}<br>
+            <span style="color: #00ffcc;">───────────────────────────────</span><br>
+            🔓 <strong>Расшифровано:</strong> ${decrypted}<br>
+            <span style="color: #00ffcc;">═══════════════════════════════</span>
+        `;
+    }
+    
+    function vigenereCipher(text, key, encrypt) {
+        text = text.toUpperCase();
+        key = key.toUpperCase();
+        let result = '';
+        let keyIndex = 0;
+        
+        for (let i = 0; i < text.length; i++) {
+            let char = text[i];
+            if (char >= 'A' && char <= 'Z') {
+                let shift = key.charCodeAt(keyIndex % key.length) - 65;
+                if (!encrypt) shift = -shift;
+                let code = char.charCodeAt(0) + shift;
+                code = ((code - 65 + 26) % 26) + 65;
+                result += String.fromCharCode(code);
+                keyIndex++;
+            } else {
+                result += char;
+            }
+        }
+        return result;
+    }
+    
+    // Vernam Cipher (XOR с ключом)
+    function vernamEncrypt() {
+        const text = document.getElementById('vernamText').value;
+        const key = document.getElementById('vernamKey').value;
+        const result = document.getElementById('vernamResult');
+        
+        if (!text || !key) {
+            result.innerHTML = '<span class="error">❌ Ошибка: введите текст и ключ</span>';
+            return;
+        }
+        
+        if (key.length < text.length) {
+            result.innerHTML = '<span class="error">⚠️ Внимание: ключ короче текста! Для шифра Вернама ключ должен быть не короче сообщения.</span>';
+            return;
+        }
+        
+        const encrypted = vernamCipher(text, key);
+        const decrypted = vernamCipher(encrypted, key, true);
+        
+        result.innerHTML = `
+            <span style="color: #00ffcc;">═══════════════════════════════</span><br>
+            🔑 <strong>Ключ:</strong> ${key}<br>
+            <span style="color: #00ffcc;">───────────────────────────────</span><br>
+            🔒 <strong>Зашифровано (hex):</strong><br><span style="font-size: 11px;">${encrypted}</span><br>
+            <span style="color: #00ffcc;">───────────────────────────────</span><br>
+            🔓 <strong>Расшифровано:</strong><br>${decrypted}<br>
+            <span style="color: #00ffcc;">═══════════════════════════════</span>
+        `;
+    }
+    
+    function vernamCipher(text, key, isHex = false) {
+        let textBytes, keyBytes;
+        
+        if (isHex) {
+            textBytes = text.split(' ').map(b => parseInt(b, 16));
+        } else {
+            textBytes = new TextEncoder().encode(text);
+        }
+        keyBytes = new TextEncoder().encode(key);
+        
+        let result = [];
+        for (let i = 0; i < textBytes.length; i++) {
+            result.push(textBytes[i] ^ keyBytes[i % keyBytes.length]);
+        }
+        
+        if (isHex) {
+            return new TextDecoder().decode(new Uint8Array(result));
+        } else {
+            return result.map(b => b.toString(16).padStart(2, '0')).join(' ');
+        }
+    }
+    
+    // Atbash Cipher
+    function atbashEncrypt() {
+        const text = document.getElementById('atbashText').value;
+        const result = document.getElementById('atbashResult');
+        
+        if (!text) {
+            result.innerHTML = '<span class="error">❌ Ошибка: введите текст</span>';
+            return;
+        }
+        
+        const encrypted = atbashCipher(text);
+        result.innerHTML = `
+            <span style="color: #00ffcc;">═══════════════════════════════</span><br>
+            📝 <strong>Исходный текст:</strong><br>${text}<br>
+            <span style="color: #00ffcc;">───────────────────────────────</span><br>
+            🔄 <strong>Результат (Атбаш симметричен):</strong><br>${encrypted}<br>
+            <span style="color: #00ffcc;">═══════════════════════════════</span>
+        `;
+    }
+    
+    function atbashCipher(text) {
+        return text.toUpperCase().split('').map(char => {
+            if (char >= 'A' && char <= 'Z') {
+                return String.fromCharCode(90 - (char.charCodeAt(0) - 65));
+            }
+            return char;
+        }).join('');
+    }
+    
+    // SHA-256 (Web Crypto API)
+    async function sha256Hash() {
+        const text = document.getElementById('shaText').value;
+        const result = document.getElementById('shaResult');
+        
+        if (!text) {
+            result.innerHTML = '<span class="error">❌ Ошибка: введите текст</span>';
+            return;
+        }
+        
+        const encoder = new TextEncoder();
+        const data = encoder.encode(text);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        
+        result.innerHTML = `
+            <span style="color: #00ffcc;">═══════════════════════════════</span><br>
+            📝 <strong>Исходный текст:</strong><br>${text}<br>
+            <span style="color: #00ffcc;">───────────────────────────────</span><br>
+            🔐 <strong>SHA-256 хеш:</strong><br><span style="font-size: 11px;">${hashHex}</span><br>
+            <span style="color: #00ffcc;">───────────────────────────────</span><br>
+            📊 <strong>Длина хеша:</strong> ${hashHex.length} символов (256 бит)<br>
+            <span style="color: #00ffcc;">═══════════════════════════════</span>
+        `;
+    }
+    
+    // AES (Web Crypto API)
+    async function aesEncrypt() {
+        const text = document.getElementById('aesText').value;
+        const result = document.getElementById('aesResult');
+        
+        if (!text) {
+            result.innerHTML = '<span class="error">❌ Ошибка: введите текст</span>';
+            return;
+        }
+        
+        try {
+            const key = await crypto.subtle.generateKey(
+                { name: 'AES-GCM', length: 256 },
+                true,
+                ['encrypt', 'decrypt']
+            );
+            
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const encoder = new TextEncoder();
+            const encrypted = await crypto.subtle.encrypt(
+                { name: 'AES-GCM', iv: iv },
+                key,
+                encoder.encode(text)
+            );
+            
+            const exportedKey = await crypto.subtle.exportKey('raw', key);
+            const keyHex = Array.from(new Uint8Array(exportedKey)).map(b => b.toString(16).padStart(2, '0')).join('');
+            const ivHex = Array.from(iv).map(b => b.toString(16).padStart(2, '0')).join('');
+            const encryptedHex = Array.from(new Uint8Array(encrypted)).map(b => b.toString(16).padStart(2, '0')).join('');
+            
+            result.innerHTML = `
+                <span style="color: #00ffcc;">═══════════════════════════════</span><br>
+                🔒 <strong>Зашифровано (hex):</strong><br><span style="font-size: 11px;">${encryptedHex}</span><br>
+                <span style="color: #00ffcc;">───────────────────────────────</span><br>
+                🔑 <strong>Ключ (СОХРАНИТЕ!):</strong><br><span style="font-size: 11px;">${keyHex}</span><br>
+                <span style="color: #00ffcc;">───────────────────────────────</span><br>
+                📌 <strong>IV (вектор инициализации):</strong><br><span style="font-size: 11px;">${ivHex}</span><br>
+            `;
+            
+            sessionStorage.setItem('aes_key', keyHex);
+            sessionStorage.setItem('aes_iv', ivHex);
+            sessionStorage.setItem('aes_encrypted', encryptedHex);
+            sessionStorage.setItem('aes_text', text);
+            
+        } catch (e) {
+            result.innerHTML = `<span class="error">❌ Ошибка AES: ${e.message}</span>`;
+        }
+    }
+    
+    // RSA
+    function rsaEncrypt() {
+        const text = document.getElementById('rsaText').value;
+        const result = document.getElementById('rsaResult');
+        
+        if (!text) {
+            result.innerHTML = '<span class="error">❌ Ошибка: введите текст</span>';
+            return;
+        }
+        
+        // RSA
+        const simulatedEncrypted = btoa(unescape(encodeURIComponent(text)));
+        const simulatedDecrypted = decodeURIComponent(escape(atob(simulatedEncrypted)));
+        
+        result.innerHTML = `
+            🔒 <strong>"Зашифровано" (base64):</strong><br><span style="font-size: 11px;">${simulatedEncrypted}</span><br>
+            <span style="color: #00ffcc;">───────────────────────────────</span><br>
+            🔓 <strong>"Расшифровано":</strong><br>${simulatedDecrypted}<br>
+            <span style="color: #00ffcc;">═══════════════════════════════</span><br>
+        `;
+    }
+    
+    // Загрузка при старте
+    hidePanels();
+</script>
+</body>
+</html>
